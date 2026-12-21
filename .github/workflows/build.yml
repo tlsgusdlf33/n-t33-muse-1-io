@@ -85,7 +85,7 @@ jobs:
           PKG=com.hulkmacaron.harudonghwa
           mkdir -p /tmp/shots
           dump() { adb shell uiautomator dump /sdcard/ui.xml >/dev/null 2>&1; adb pull /sdcard/ui.xml /tmp/ui.xml >/dev/null 2>&1; }
-          wait_text() { for i in $(seq 1 30); do dump; if grep -q 'GOT IT' /tmp/ui.xml; then XY=$(tap_text 'GOT IT'); test -n "$XY" && adb shell input tap $XY; sleep 2; continue; fi; grep -q "$1" /tmp/ui.xml && return 0; sleep 2; done; echo "FAIL: text not found: $1"; cat /tmp/ui.xml; return 1; }
+          wait_text() { for i in $(seq 1 30); do dump; if grep -q "GOT IT" /tmp/ui.xml; then XY=$(tap_text "GOT IT"); test -n "$XY" && adb shell input tap $XY; sleep 2; dump; fi; grep -q "$1" /tmp/ui.xml && return 0; sleep 2; done; echo "FAIL: text not found: $1"; cat /tmp/ui.xml; return 1; }
           tap_text() { python3 - "$1" <<'PY'
           import re,sys
           xml=open('/tmp/ui.xml',encoding='utf-8').read()
@@ -94,7 +94,19 @@ jobs:
                   print((int(m.group(2))+int(m.group(4)))//2,(int(m.group(3))+int(m.group(5)))//2); break
           PY
           }
-          tap() { dump; XY=$(tap_text "$1"); test -n "$XY"; adb shell input tap $XY; sleep 3; }
+          visible_xy() { python3 - "$1" <<'PY'
+          import re,sys
+          xml=open('/tmp/ui.xml',encoding='utf-8').read()
+          for m in re.finditer(r'text="([^"]*)"[^>]*bounds="\[(\d+),(\d+)\]\[(\d+),(\d+)\]"',xml):
+              if sys.argv[1] in m.group(1):
+                  cx=(int(m.group(2))+int(m.group(4)))//2; cy=(int(m.group(3))+int(m.group(5)))//2
+                  if 250 <= cy <= 2150:
+                      print(cx,cy)
+                  break
+          PY
+          }
+          scroll_to() { for i in $(seq 1 12); do dump; if grep -q "GOT IT" /tmp/ui.xml; then XY=$(tap_text "GOT IT"); test -n "$XY" && adb shell input tap $XY; sleep 2; dump; fi; XY=$(visible_xy "$1"); if [ -n "$XY" ]; then echo "found on screen: $1 at $XY"; return 0; fi; adb shell input swipe 540 2100 540 1400 300; sleep 2; done; echo "FAIL: text not found after scroll: $1"; shot 9-scroll-fail; cat /tmp/ui.xml; return 1; }
+          tap() { dump; XY=$(visible_xy "$1"); if [ -z "$XY" ]; then scroll_to "$1"; dump; XY=$(visible_xy "$1"); fi; test -n "$XY"; adb shell input tap $XY; sleep 3; }
           shot() { adb exec-out screencap -p > /tmp/shots/$1.png; ls -lh /tmp/shots/$1.png; }
           adb install -r "$apk"
           adb install -r "$apk" && echo "OVERWRITE INSTALL OK"
@@ -103,8 +115,7 @@ jobs:
           wait_text "하루동화"; shot 1-home
           tap "아기 펭귄 포포"
           sleep 12; shot 2-detail-youtube-autoplay
-          adb shell input swipe 540 1900 540 1000 300; sleep 2
-          wait_text "유튜브로 크게 보기"; shot 2b-detail-buttons
+          scroll_to "유튜브로 크게 보기"; shot 2b-detail-buttons
           tap "▶ 유튜브로 크게 보기"
           sleep 6; shot 5-youtube
           adb shell input tap 540 1100; sleep 6; shot 6-youtube-playing
@@ -127,12 +138,11 @@ jobs:
               print("WARN: youtube screen black in emulator (bot check possible); not failing build")
           PY2
           adb shell input keyevent 4; sleep 2
-          adb shell input swipe 540 1900 540 1000 300; sleep 2
-          wait_text "내장 영상으로 보기"
+          scroll_to "내장 영상으로 보기"
           tap "▶ 내장 영상으로 보기"
           sleep 5; shot 3-player
           adb shell input keyevent 4; sleep 2
-          dump; grep -q "유튜브로 크게 보기" /tmp/ui.xml || adb shell input swipe 540 1900 540 1000 300; sleep 2; dump; grep -q "유튜브로 크게 보기" /tmp/ui.xml && echo "back to detail OK"
+          scroll_to "유튜브로 크게 보기" && echo "back to detail OK"
           adb shell input keyevent 4; sleep 2
           dump; grep -q "오늘의 동화" /tmp/ui.xml && echo "back to home OK"; shot 4-back-home
           if adb logcat -d | grep -i "FATAL EXCEPTION" | grep -q $PKG; then echo "FAIL: crash in logcat"; exit 1; fi
