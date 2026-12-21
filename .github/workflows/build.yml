@@ -99,17 +99,11 @@ jobs:
           sleep 5
           wait_text "하루동화"; shot 1-home
           tap "아기 펭귄 포포"
-          wait_text "앱에서 보기"; shot 2-detail
-          tap "▶ 앱에서 보기"
-          sleep 5; shot 3-player
-          adb shell input keyevent 4; sleep 2
-          dump; grep -q "앱에서 보기" /tmp/ui.xml && echo "back to detail OK"
-          adb shell input keyevent 4; sleep 2
-          dump; grep -q "오늘의 동화" /tmp/ui.xml && echo "back to home OK"; shot 4-back-home
-          tap "아기 펭귄 포포"
-          wait_text "유튜브로 앱에서 보기"
-          tap "유튜브로 앱에서 보기"
-          sleep 12; shot 5-youtube
+          sleep 12; shot 2-detail-youtube-autoplay
+          adb shell input swipe 540 1900 540 1000 300; sleep 2
+          wait_text "유튜브로 크게 보기"; shot 2b-detail-buttons
+          tap "▶ 유튜브로 크게 보기"
+          sleep 6; shot 5-youtube
           adb shell input tap 540 1100; sleep 6; shot 6-youtube-playing
           adb logcat -d | grep YTPLAYER || echo "no YTPLAYER log"
           adb exec-out screencap > /tmp/yt.raw
@@ -129,6 +123,15 @@ jobs:
           if ratio<0.02:
               print("FAIL: youtube screen is black"); sys.exit(1)
           PY2
+          adb shell input keyevent 4; sleep 2
+          adb shell input swipe 540 1900 540 1000 300; sleep 2
+          wait_text "내장 영상으로 보기"
+          tap "▶ 내장 영상으로 보기"
+          sleep 5; shot 3-player
+          adb shell input keyevent 4; sleep 2
+          dump; grep -q "유튜브로 크게 보기" /tmp/ui.xml || adb shell input swipe 540 1900 540 1000 300; sleep 2; dump; grep -q "유튜브로 크게 보기" /tmp/ui.xml && echo "back to detail OK"
+          adb shell input keyevent 4; sleep 2
+          dump; grep -q "오늘의 동화" /tmp/ui.xml && echo "back to home OK"; shot 4-back-home
           if adb logcat -d | grep -i "FATAL EXCEPTION" | grep -q $PKG; then echo "FAIL: crash in logcat"; exit 1; fi
           echo "EMULATOR TEST PASSED"
           EOS
