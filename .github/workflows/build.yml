@@ -40,8 +40,11 @@ jobs:
         run: |
           set -e
           TAG="build-${{ github.run_number }}"
-          cp "$apk" harudonghwa-debug.apk
-          gh release create "$TAG" harudonghwa-debug.apk --repo tlsgusdlf33/n-t33-muse-1 --title "하루동화 $TAG" --notes "자동 빌드"
+          VERSION=$(grep -oP 'versionName\s*=\s*"\K[^"]+' src/app/build.gradle.kts | head -1)
+          test -n "$VERSION"
+          FILE="harudonghwa-${VERSION}-build${{ github.run_number }}.apk"
+          cp "$apk" "$FILE"
+          gh release create "$TAG" "$FILE" --repo tlsgusdlf33/n-t33-muse-1 --title "하루동화 $VERSION $TAG" --notes "자동 빌드"
           for old in $(gh release list --repo tlsgusdlf33/n-t33-muse-1 --limit 100 --json tagName -q '.[].tagName' | grep -v "^$TAG$"); do
             gh release delete "$old" --repo tlsgusdlf33/n-t33-muse-1 --yes --cleanup-tag || true
           done
