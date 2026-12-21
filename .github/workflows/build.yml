@@ -66,7 +66,7 @@ jobs:
           PKG=com.hulkmacaron.harudonghwa
           mkdir -p /tmp/shots
           dump() { adb shell uiautomator dump /sdcard/ui.xml >/dev/null 2>&1; adb pull /sdcard/ui.xml /tmp/ui.xml >/dev/null 2>&1; }
-          wait_text() { for i in $(seq 1 30); do dump; grep -q "$1" /tmp/ui.xml && return 0; sleep 2; done; echo "FAIL: text not found: $1"; cat /tmp/ui.xml; return 1; }
+          wait_text() { for i in $(seq 1 30); do dump; if grep -q 'GOT IT' /tmp/ui.xml; then XY=$(tap_text 'GOT IT'); test -n "$XY" && adb shell input tap $XY; sleep 2; continue; fi; grep -q "$1" /tmp/ui.xml && return 0; sleep 2; done; echo "FAIL: text not found: $1"; cat /tmp/ui.xml; return 1; }
           tap_text() { python3 - "$1" <<'PY'
           import re,sys
           xml=open('/tmp/ui.xml',encoding='utf-8').read()
