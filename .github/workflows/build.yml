@@ -1,3 +1,4 @@
+# 주간 점검 날짜: 2026-12-21
 name: build
 on:
   workflow_dispatch:
