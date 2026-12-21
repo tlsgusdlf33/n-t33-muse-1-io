@@ -15,6 +15,16 @@ jobs:
           repository: tlsgusdlf33/n-t33-muse-1
           token: ${{ secrets.N_T33_MUSE_1_TOKEN }}
           path: src
+      - name: Restore bundled story videos
+        run: |
+          set -e
+          mkdir -p src/app/src/main/assets/stories
+          for name in ruru poppo; do
+            cat src/assets-b64/$name.mp4.b64.* | base64 -d > src/app/src/main/assets/stories/$name.mp4
+            base64 -d src/assets-b64/$name.jpg.b64 > src/app/src/main/assets/stories/$name.jpg
+            test -s src/app/src/main/assets/stories/$name.mp4
+          done
+          ls -lh src/app/src/main/assets/stories/
       - name: Set up JDK 17
         uses: actions/setup-java@v4
         with:
