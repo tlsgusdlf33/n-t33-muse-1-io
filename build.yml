@@ -1,0 +1,56 @@
+name: build
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+  actions: write
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout private source
+        uses: actions/checkout@v4
+        with:
+          repository: tlsgusdlf33/n-t33-muse-1
+          token: ${{ secrets.N_T33_MUSE_1_TOKEN }}
+          path: src
+      - name: Set up JDK 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.9'
+      - name: Build debug APK
+        working-directory: src
+        run: gradle assembleDebug --no-daemon
+      - name: Security scan
+        run: |
+          set -e
+          if find src -name '*.jks' -o -name '*.keystore' -o -name 'google-services.json' | grep .; then echo 'secret file found'; exit 1; fi
+          APK=$(find src/app/build/outputs/apk -name '*.apk' | head -1)
+          test -n "$APK"
+          if unzip -l "$APK" | grep -Ei '\.(jks|keystore)$|google-services\.json'; then echo 'secret in apk'; exit 1; fi
+          echo "apk=$APK" >> "$GITHUB_ENV"
+      - name: Publish release to private repo (latest only)
+        env:
+          GH_TOKEN: ${{ secrets.N_T33_MUSE_1_TOKEN }}
+        run: |
+          set -e
+          TAG="build-${{ github.run_number }}"
+          cp "$apk" harudonghwa-debug.apk
+          gh release create "$TAG" harudonghwa-debug.apk --repo tlsgusdlf33/n-t33-muse-1 --title "하루동화 $TAG" --notes "자동 빌드"
+          for old in $(gh release list --repo tlsgusdlf33/n-t33-muse-1 --limit 100 --json tagName -q '.[].tagName' | grep -v "^$TAG$"); do
+            gh release delete "$old" --repo tlsgusdlf33/n-t33-muse-1 --yes --cleanup-tag || true
+          done
+          echo "release: https://github.com/tlsgusdlf33/n-t33-muse-1/releases/tag/$TAG" >> "$GITHUB_STEP_SUMMARY"
+      - name: Delete previous run records
+        if: always()
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          for id in $(gh api "repos/${{ github.repository }}/actions/runs?per_page=100" -q '.workflow_runs[].id' | grep -v "^${{ github.run_id }}$"); do
+            gh api -X DELETE "repos/${{ github.repository }}/actions/runs/$id" || true
+          done
