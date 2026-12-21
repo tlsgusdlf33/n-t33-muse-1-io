@@ -47,7 +47,9 @@ jobs:
           grep -E 'versionCode|versionName' src/app/build.gradle.kts
       - name: Build debug APK
         working-directory: src
-        run: gradle assembleDebug --no-daemon
+        run: |
+          test -s signing/debug.keystore
+          gradle assembleDebug --no-daemon
       - name: Security scan
         run: |
           set -e
@@ -95,6 +97,7 @@ jobs:
           tap() { dump; XY=$(tap_text "$1"); test -n "$XY"; adb shell input tap $XY; sleep 3; }
           shot() { adb exec-out screencap -p > /tmp/shots/$1.png; ls -lh /tmp/shots/$1.png; }
           adb install -r "$apk"
+          adb install -r "$apk" && echo "OVERWRITE INSTALL OK"
           adb shell monkey -p $PKG -c android.intent.category.LAUNCHER 1
           sleep 5
           wait_text "하루동화"; shot 1-home
