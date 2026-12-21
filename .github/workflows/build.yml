@@ -53,6 +53,53 @@ jobs:
           test -n "$APK"
           if unzip -l "$APK" | grep -Ei '\.(jks|keystore)$|google-services\.json'; then echo 'secret in apk'; exit 1; fi
           echo "apk=$APK" >> "$GITHUB_ENV"
+      - name: Enable KVM for emulator
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+      - name: Write emulator test script
+        run: |
+          cat > /tmp/emu-test.sh <<'EOS'
+          #!/bin/bash
+          set -e
+          PKG=com.hulkmacaron.harudonghwa
+          mkdir -p /tmp/shots
+          dump() { adb shell uiautomator dump /sdcard/ui.xml >/dev/null 2>&1; adb pull /sdcard/ui.xml /tmp/ui.xml >/dev/null 2>&1; }
+          wait_text() { for i in $(seq 1 30); do dump; grep -q "$1" /tmp/ui.xml && return 0; sleep 2; done; echo "FAIL: text not found: $1"; cat /tmp/ui.xml; return 1; }
+          tap_text() { python3 - "$1" <<'PY'
+          import re,sys
+          xml=open('/tmp/ui.xml',encoding='utf-8').read()
+          for m in re.finditer(r'text="([^"]*)"[^>]*bounds="\[(\d+),(\d+)\]\[(\d+),(\d+)\]"',xml):
+              if sys.argv[1] in m.group(1):
+                  print((int(m.group(2))+int(m.group(4)))//2,(int(m.group(3))+int(m.group(5)))//2); break
+          PY
+          }
+          tap() { dump; XY=$(tap_text "$1"); test -n "$XY"; adb shell input tap $XY; sleep 3; }
+          shot() { adb exec-out screencap -p > /tmp/shots/$1.png; ls -lh /tmp/shots/$1.png; }
+          adb install -r "$apk"
+          adb shell monkey -p $PKG -c android.intent.category.LAUNCHER 1
+          sleep 5
+          wait_text "하루동화"; shot 1-home
+          tap "아기 펭귄 포포"
+          wait_text "앱에서 보기"; shot 2-detail
+          tap "▶ 앱에서 보기"
+          sleep 5; shot 3-player
+          adb shell input keyevent 4; sleep 2
+          dump; grep -q "앱에서 보기" /tmp/ui.xml && echo "back to detail OK"
+          adb shell input keyevent 4; sleep 2
+          dump; grep -q "오늘의 동화" /tmp/ui.xml && echo "back to home OK"; shot 4-back-home
+          if adb logcat -d | grep -i "FATAL EXCEPTION" | grep -q $PKG; then echo "FAIL: crash in logcat"; exit 1; fi
+          echo "EMULATOR TEST PASSED"
+          EOS
+          chmod +x /tmp/emu-test.sh
+      - name: Emulator test (install, launch, navigate, play, back)
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 34
+          arch: x86_64
+          profile: pixel_6
+          script: bash /tmp/emu-test.sh
       - name: Publish release to private repo (latest only)
         env:
           GH_TOKEN: ${{ secrets.N_T33_MUSE_1_TOKEN }}
@@ -63,7 +110,9 @@ jobs:
           test -n "$VERSION"
           FILE="harudonghwa-${VERSION}-build${{ github.run_number }}.apk"
           cp "$apk" "$FILE"
-          gh release create "$TAG" "$FILE" --repo tlsgusdlf33/n-t33-muse-1 --title "하루동화 $VERSION $TAG" --notes "자동 빌드"
+          ASSETS="$FILE"
+          if ls /tmp/shots/*.png >/dev/null 2>&1; then (cd /tmp && zip -q emulator-test-shots.zip shots/*.png); ASSETS="$FILE /tmp/emulator-test-shots.zip"; fi
+          gh release create "$TAG" $ASSETS --repo tlsgusdlf33/n-t33-muse-1 --title "하루동화 $VERSION $TAG" --notes "자동 빌드 (에뮬레이터 테스트 통과, 캡처는 emulator-test-shots.zip)"
           for old in $(gh release list --repo tlsgusdlf33/n-t33-muse-1 --limit 100 --json tagName -q '.[].tagName' | grep -v "^$TAG$"); do
             gh release delete "$old" --repo tlsgusdlf33/n-t33-muse-1 --yes --cleanup-tag || true
           done
