@@ -3,6 +3,20 @@
   "minVersionCode": 24,
   "stories": [
     {
+      "date": "2026-12-23",
+      "description": "눈썰매 언덕에서 놀고 싶었지만, 친구 미미와의 약속을 지키러 간 아기 고슴도치 콩콩의 따뜻한 창작 동화예요.",
+      "id": "2026-12-23-kongkong",
+      "thumbnailUrl": "",
+      "tiktokUrl": "https://lite.tiktok.com/t/ZSGcTR8eC/",
+      "title": "약속을 지켜요, 아기 고슴도치 콩콩",
+      "youtubeUrl": "https://youtube.com/shorts/yfprPHH7Jbk",
+      "videoUrl": "",
+      "videoAsset": "",
+      "thumbnailAsset": "",
+      "bundled": false,
+      "youtubeId": "yfprPHH7Jbk"
+    },
+    {
       "date": "2026-12-20",
       "description": "눈밭에서 넘어져 속상했던 아기 펭귄 포포가 천천히 한 걸음씩 다시 해 보는 따뜻한 창작 동화예요.",
       "id": "2026-12-20-poppo",
