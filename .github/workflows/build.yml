@@ -171,7 +171,12 @@ jobs:
           FILE="harudonghwa-${VERSION}-build${{ github.run_number }}.apk"
           cp "$apk" "$FILE"
           ASSETS="$FILE"
-          if ls /tmp/shots/*.png >/dev/null 2>&1; then (cd /tmp && zip -q emulator-test-shots.zip shots/*.png); ASSETS="$FILE /tmp/emulator-test-shots.zip"; fi
+          AAB_FILE="harudonghwa-1.0.0-build${{ github.run_number }}.aab"
+          test -n "$aab"
+          test -f "$aab"
+          cp "$aab" "$AAB_FILE"
+          ASSETS="$ASSETS $AAB_FILE"
+          if ls /tmp/shots/*.png >/dev/null 2>&1; then (cd /tmp && zip -q emulator-test-shots.zip shots/*.png); ASSETS="$ASSETS /tmp/emulator-test-shots.zip"; fi
           gh release create "$TAG" $ASSETS --repo tlsgusdlf33/n-t33-muse-1 --title "하루동화 $VERSION $TAG" --notes "자동 빌드 (에뮬레이터 테스트 통과, 캡처는 emulator-test-shots.zip)"
           for old in $(gh release list --repo tlsgusdlf33/n-t33-muse-1 --limit 100 --json tagName -q '.[].tagName' | grep -v "^$TAG$"); do
             gh release delete "$old" --repo tlsgusdlf33/n-t33-muse-1 --yes --cleanup-tag || true
