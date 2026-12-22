@@ -104,7 +104,7 @@ jobs:
           #!/bin/bash
           set -e
           PKG=com.hulkmacaron.harudonghwa
-          mkdir -p /tmp/shots
+          mkdir -p /tmp/shots; adb shell wm size 1080x1920; adb shell wm density 420; adb shell wm size; adb shell settings put global airplane_mode_on 1; adb shell cmd connectivity airplane-mode enable || adb shell am broadcast -a android.intent.action.AIRPLANE_MODE --ez state true; adb shell svc wifi disable || true; adb shell svc data disable || true; sleep 2; adb shell settings get global airplane_mode_on
           dump() { adb shell uiautomator dump /sdcard/ui.xml >/dev/null 2>&1; adb pull /sdcard/ui.xml /tmp/ui.xml >/dev/null 2>&1; }
           wait_text() { for i in $(seq 1 30); do dump; if grep -q "GOT IT" /tmp/ui.xml; then XY=$(tap_text "GOT IT"); test -n "$XY" && adb shell input tap $XY; sleep 2; dump; fi; grep -q "$1" /tmp/ui.xml && return 0; sleep 2; done; echo "FAIL: text not found: $1"; cat /tmp/ui.xml; return 1; }
           tap_text() { python3 - "$1" <<'PY'
@@ -128,19 +128,19 @@ jobs:
           }
           scroll_to() { for i in $(seq 1 12); do dump; if grep -q "GOT IT" /tmp/ui.xml; then XY=$(tap_text "GOT IT"); test -n "$XY" && adb shell input tap $XY; sleep 2; dump; fi; XY=$(visible_xy "$1"); if [ -n "$XY" ]; then echo "found on screen: $1 at $XY"; return 0; fi; adb shell input swipe 540 2100 540 1400 300; sleep 2; done; echo "FAIL: text not found after scroll: $1"; shot 9-scroll-fail; cat /tmp/ui.xml; return 1; }
           tap() { dump; XY=$(visible_xy "$1"); if [ -z "$XY" ]; then scroll_to "$1"; dump; XY=$(visible_xy "$1"); fi; test -n "$XY"; adb shell input tap $XY; sleep 3; }
-          shot() { adb exec-out screencap -p > /tmp/shots/$1.png; ls -lh /tmp/shots/$1.png; }
+          tap_bottom() { dump; XY=$(python3 -c "import re,sys; xml=open('/tmp/ui.xml',encoding='utf-8').read(); ms=[((int(a)+int(c))//2,(int(b)+int(d))//2) for t,a,b,c,d in re.findall(r'(?:text|content-desc)=\"([^\"]*)\"[^>]*bounds=\"\[(\d+),(\d+)\]\[(\d+),(\d+)\]\"',xml) if sys.argv[1] in t]; ms=[m for m in ms if m[1]>1600]; print(ms[0][0],ms[0][1]) if ms else None" "$1"); if [ -n "$XY" ]; then echo "tap_bottom $1 $XY"; adb shell input tap $XY; else echo "tap_bottom not found: $1"; return 1; fi; }; shot() { adb exec-out screencap -p > /tmp/shots/$1.png; ls -lh /tmp/shots/$1.png; file /tmp/shots/$1.png | grep -q '1080 x 1920'; }
           adb install -r "$apk"
           adb install -r "$apk" && echo "OVERWRITE INSTALL OK"
           adb shell monkey -p $PKG -c android.intent.category.LAUNCHER 1
           sleep 5
-          wait_text "하루동화"; shot 1-home
+          wait_text "하루동화"; shot real-1-home
           tap "아기 펭귄 포포" || echo "WARN: story tap failed; capture only"
-          sleep 12; shot 2-detail-youtube-autoplay
+          sleep 12; shot real-2-detail
           adb logcat -d | grep YTPLAYER || echo "no YTPLAYER log"
           adb shell input keyevent 4; sleep 2
           dump
           if grep -q "오늘의 동화" /tmp/ui.xml; then echo "back to home OK"; else echo "WARN: home text not found after back"; fi
-          shot 4-back-home
+          tap_bottom "즐겨찾기" || adb shell input tap 540 1820; sleep 4; dump; grep -o 'text="[^"]*"' /tmp/ui.xml | head -40; shot real-3-favorites; tap_bottom "설정" || adb shell input tap 900 1820; sleep 4; dump; grep -o 'text="[^"]*"' /tmp/ui.xml | head -40; shot real-4-settings; ls -lh /tmp/shots/
           if adb logcat -d | grep -i "FATAL EXCEPTION" | grep -q $PKG; then echo "FAIL: crash in logcat"; exit 1; fi
           echo "EMULATOR TEST PASSED"
           EOS
@@ -152,6 +152,14 @@ jobs:
           arch: x86_64
           profile: pixel_6
           script: bash /tmp/emu-test.sh
+      - name: Upload emulator screenshots
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: emulator-shots
+          path: /tmp/shots/real-*.png
+          retention-days: 1
+          if-no-files-found: warn
       - name: Publish release to private repo (latest only)
         env:
           GH_TOKEN: ${{ secrets.N_T33_MUSE_1_TOKEN }}
