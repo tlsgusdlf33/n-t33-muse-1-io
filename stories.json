@@ -1,0 +1,35 @@
+{
+  "latestVersionCode": 1,
+  "minVersionCode": 1,
+  "stories": [
+    {
+      "date": "2026-12-20",
+      "description": "눈밭에서 넘어져 속상했던 아기 펭귄 포포가 천천히 한 걸음씩 다시 해 보는 따뜻한 창작 동화예요.",
+      "id": "2026-12-20-poppo",
+      "thumbnailUrl": "",
+      "tiktokUrl": "https://lite.tiktok.com/t/ZSGgLheVf/",
+      "title": "한 걸음씩, 아기 펭귄 포포",
+      "youtubeUrl": "https://youtube.com/shorts/VxxndLBm3lo",
+      "videoUrl": "",
+      "videoAsset": "stories/poppo.mp4",
+      "thumbnailAsset": "stories/poppo.jpg",
+      "bundled": true,
+      "youtubeId": "VxxndLBm3lo"
+    },
+    {
+      "date": "2026-12-20",
+      "description": "하얀 아기 토끼 루루가 약해진 작은 별빛을 친구들과 나누는 따뜻한 창작 동화예요.",
+      "id": "2026-12-20-ruru",
+      "thumbnailUrl": "",
+      "tiktokUrl": "https://lite.tiktok.com/t/ZSGg8spYy/",
+      "title": "작은 별을 나눈 토끼 루루",
+      "youtubeUrl": "https://youtube.com/shorts/8uOtZ9V124c",
+      "videoUrl": "",
+      "videoAsset": "stories/ruru.mp4",
+      "thumbnailAsset": "stories/ruru.jpg",
+      "bundled": true,
+      "youtubeId": "8uOtZ9V124c"
+    }
+  ],
+  "updateMessage": "새 버전이 나왔어요. 업데이트하고 다시 만나요."
+}
