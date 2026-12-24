@@ -3,6 +3,20 @@
   "minVersionCode": 24,
   "stories": [
     {
+      "date": "2026-12-25",
+      "description": "눈 내리는 숲길에서 반짝이는 금빛 방울을 주운 아기 너구리 몽몽이, 소중한 방울을 잃어버린 아기 토끼에게 돌려주는 따뜻한 창작 동화예요.",
+      "id": "2026-12-25-mongmong",
+      "thumbnailUrl": "",
+      "tiktokUrl": "https://lite.tiktok.com/t/ZSt1kHP7K/",
+      "title": "주인에게 돌려줘요, 아기 너구리 몽몽",
+      "youtubeUrl": "https://youtube.com/shorts/neAEyNrQGUY",
+      "videoUrl": "",
+      "videoAsset": "",
+      "thumbnailAsset": "",
+      "bundled": false,
+      "youtubeId": "neAEyNrQGUY"
+    },
+    {
       "date": "2026-12-24",
       "description": "눈 내리는 숲에서 반짝이는 나무를 보러 가던 아기 사슴 솔솔이, 천천히 오는 아기 거북이 또또를 기다려 주는 따뜻한 창작 동화예요.",
       "id": "2026-12-24-solsol",
