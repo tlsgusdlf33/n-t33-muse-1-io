@@ -3,6 +3,20 @@
   "minVersionCode": 26,
   "stories": [
     {
+      "date": "2026-12-29",
+      "description": "블록 탑이 무너져 속상했던 아기 코끼리 통통이가, 잠깐 멈추고 천천히 숨을 쉬며 마음을 차분하게 가라앉히는 따뜻한 창작 동화예요.",
+      "id": "2026-12-29-tongtong",
+      "thumbnailUrl": "",
+      "tiktokUrl": "https://lite.tiktok.com/t/ZStjWh1u4/",
+      "title": "후우 후우, 천천히! 아기 코끼리 통통",
+      "youtubeUrl": "https://youtube.com/shorts/KydtaHYFfD4",
+      "videoUrl": "",
+      "videoAsset": "",
+      "thumbnailAsset": "",
+      "bundled": false,
+      "youtubeId": "KydtaHYFfD4"
+    },
+    {
       "date": "2026-12-28",
       "description": "흙 놀이를 한 뒤 딸기를 먹고 싶었던 아기 판다 팡팡이, 비누 거품으로 손을 깨끗이 씻는 따뜻한 창작 동화예요.",
       "id": "2026-12-28-pangpang",
