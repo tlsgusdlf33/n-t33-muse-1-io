@@ -3,6 +3,20 @@
   "minVersionCode": 28,
   "stories": [
     {
+      "date": "2026-12-31",
+      "description": "초원에서 공놀이를 하던 아기 기린 초롱이가, 나무 뒤에서 수줍게 바라보던 새 친구 아기 두더지 둥둥이에게 먼저 다가가 함께 노는 따뜻한 창작 동화예요.",
+      "id": "2026-12-31-chorong",
+      "thumbnailUrl": "",
+      "tiktokUrl": "",
+      "title": "어서 와, 함께 놀자! 아기 기린 초롱",
+      "youtubeUrl": "https://youtube.com/shorts/u08-qBevMUg",
+      "videoUrl": "",
+      "videoAsset": "",
+      "thumbnailAsset": "",
+      "bundled": false,
+      "youtubeId": "u08-qBevMUg"
+    },
+    {
       "date": "2026-12-30",
       "description": "친구 노랑이의 종이배를 실수로 젖게 한 아기 수달 보보가, 숨기지 않고 솔직하게 말하며 함께 새 배를 만드는 따뜻한 창작 동화예요.",
       "id": "2026-12-30-bobo",
