@@ -3,6 +3,20 @@
   "minVersionCode": 28,
   "stories": [
     {
+      "date": "2027-01-02",
+      "description": "놀이터 미끄럼틀을 빨리 타고 싶었던 아기 병아리 삐삐가, 줄을 서서 한 명씩 차례차례 기다리며 친구들과 안전하고 즐겁게 노는 따뜻한 창작 동화예요.",
+      "id": "2027-01-02-ppippi",
+      "thumbnailUrl": "",
+      "tiktokUrl": "",
+      "title": "차례를 지켜요, 아기 병아리 삐삐",
+      "youtubeUrl": "https://youtube.com/shorts/ssRm_bwXLwQ",
+      "videoUrl": "",
+      "videoAsset": "",
+      "thumbnailAsset": "",
+      "bundled": false,
+      "youtubeId": "ssRm_bwXLwQ"
+    },
+    {
       "date": "2027-01-01",
       "description": "새해 첫날 하늘 높이 날고 싶다는 큰 소원을 빌었던 아기 부엉이 도담이가, 할머니 부엉이의 말대로 낮은 가지부터 하나씩 올라가며 새해 첫 해를 맞이하는 따뜻한 창작 동화예요.",
       "id": "2027-01-01-dodam",
